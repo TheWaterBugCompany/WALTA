@@ -34,6 +34,23 @@ export function matrixFor(devices, platform) {
     return devices[platform].filter(capturedInCi);
 }
 
+// The job-matrix lines the workflow publishes, as `<platform>=<json>` for
+// $GITHUB_OUTPUT. The workflow asks for these rather than filtering the
+// declaration itself: a second copy of the skip rule in yaml is a copy no test
+// runs, and it drifts.
+export function ciMatrixOutputs(devices = readDevices()) {
+    return Object.keys(devices).sort()
+        .map((platform) => `${platform}=${JSON.stringify(matrixFor(devices, platform))}`);
+}
+
+// What CI is not capturing, and the reason the declaration gives, so a run says
+// out loud which screens it did not cover.
+export function ciSkipReasons(devices = readDevices()) {
+    return Object.keys(devices).sort().flatMap((platform) =>
+        devices[platform].filter((d) => !capturedInCi(d))
+            .map((d) => `skipping ${platform}/${d.label}: ${d.ciSkip}`));
+}
+
 // Which declared legs render each size band, keyed by band name. A band with an
 // empty list is a set of `[if=Alloy.Globals.<band>]` rules nothing in CI ever
 // renders and no baseline ever covers — the gap the visual suite is blind in.

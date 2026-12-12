@@ -606,16 +606,15 @@ jobs:
       android: ${{ steps.read.outputs.android }}
     steps:
       - uses: actions/checkout@v6
-      # A device carrying `ciSkip` says why these runners cannot capture on it.
-      # It stays declared so it can still be run locally, but no leg is spent on
-      # it here — mirrors capturedInCi() in build-utils/visual/devices.js.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      # The matrix comes out of build-utils/visual/ci-matrix.js, not jq here: a
+      # device carrying `ciSkip` drops out of the matrix and out of the runs the
+      # report expects, and that rule lives in one tested place rather than once
+      # in JS and once in yaml. Skipped legs print on stderr.
       - id: read
-        run: |
-          skipped='[.[] | select(has("ciSkip") | not)]'
-          echo "ios=$(jq -c ".ios | $skipped" visual/devices.json)" >> "$GITHUB_OUTPUT"
-          echo "android=$(jq -c ".android | $skipped" visual/devices.json)" >> "$GITHUB_OUTPUT"
-          jq -r 'to_entries[] | .key as $p | .value[] | select(has("ciSkip")) | "skipping \($p)/\(.label): \(.ciSkip)"' visual/devices.json
-          jq -c '.' visual/devices.json
+        run: node build-utils/visual/ci-matrix.js >> "$GITHUB_OUTPUT"
 
   # ── 3b. iOS visual regression (advisory) ──────────────────────────────────
   # Captures each screen on a *pinned* simulator (baselines are renderer-specific)

@@ -1,5 +1,5 @@
 import { expect } from "chai";
-import { readDevices, expectedRuns, matrixFor, bandCoverage, declaredScreenFor } from "../../build-utils/visual/devices.js";
+import { readDevices, expectedRuns, matrixFor, bandCoverage, declaredScreenFor, ciMatrixOutputs, ciSkipReasons } from "../../build-utils/visual/devices.js";
 import screenMetrics from "../../walta-app/app/lib/util/screenMetrics.js";
 
 // One declaration of the device matrix, read by both the CI workflow (to build
@@ -51,6 +51,22 @@ describe("visual device matrix", function () {
 
         it("still declares its screen, so a local run can check what it rendered on", function () {
             expect(declaredScreenFor(SKIPPED, "ios", "ipad")).to.deep.equal({ width: 1180, height: 820 });
+        });
+
+        // The workflow used to re-state the skip rule in its own jq. Two copies of
+        // "which devices does CI capture on" drift, and the one in yaml is the
+        // copy no test runs — so the workflow asks for the lines it needs
+        // instead of filtering the file itself.
+        it("hands the workflow the job-matrix lines it publishes, filtered already", function () {
+            expect(ciMatrixOutputs(SKIPPED)).to.deep.equal([
+                'ios=[{"label":"iphone-17","name":"iPhone 17","screen":{"width":874,"height":402}}]',
+            ]);
+        });
+
+        it("says what it skipped and why, for the run log", function () {
+            expect(ciSkipReasons(SKIPPED)).to.deep.equal([
+                "skipping ios/ipad: devicectl cannot turn a simulator landscape before Xcode 27",
+            ]);
         });
 
         // Skipping is a claim about the runners, not about the device, so it has to
