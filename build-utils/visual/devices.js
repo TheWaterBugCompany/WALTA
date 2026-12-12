@@ -17,13 +17,21 @@ export function readDevices(file = DEVICES_FILE) {
     return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
+// A device whose `ciSkip` says why the runners cannot capture on it. It stays
+// declared — it is still a baseline set to run locally, and still the record of
+// the screen it renders at — but no CI leg is spent on it and no report column
+// waits for a run that is never coming.
+function capturedInCi(device) {
+    return !("ciSkip" in device);
+}
+
 export function expectedRuns(devices = readDevices()) {
     return Object.keys(devices).sort().flatMap((platform) =>
-        devices[platform].map((d) => ({ platform, device: d.label })));
+        devices[platform].filter(capturedInCi).map((d) => ({ platform, device: d.label })));
 }
 
 export function matrixFor(devices, platform) {
-    return devices[platform];
+    return devices[platform].filter(capturedInCi);
 }
 
 // Which declared legs render each size band, keyed by band name. A band with an

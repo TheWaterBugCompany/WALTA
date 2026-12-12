@@ -28,6 +28,46 @@ describe("visual device matrix", function () {
         expect(matrixFor(DEVICES, "android")).to.deep.equal(DEVICES.android);
     });
 
+    // A device the CI runners cannot capture on still belongs in the declaration:
+    // it is a baseline set someone can run locally, and deleting it would lose the
+    // screen it renders at. CI must not spend a leg on it, though, and the report
+    // must not hold a column open for a run that is never coming.
+    describe("a device CI skips", function () {
+        const SKIPPED = {
+            ios: [
+                { label: "iphone-17", name: "iPhone 17", screen: { width: 874, height: 402 } },
+                { label: "ipad", name: "iPad (A16)", screen: { width: 1180, height: 820 },
+                  ciSkip: "devicectl cannot turn a simulator landscape before Xcode 27" },
+            ],
+        };
+
+        it("leaves it out of the platform's job matrix", function () {
+            expect(matrixFor(SKIPPED, "ios").map((d) => d.label)).to.deep.equal(["iphone-17"]);
+        });
+
+        it("leaves it out of the runs a report expects, so no column waits forever", function () {
+            expect(expectedRuns(SKIPPED)).to.deep.equal([{ platform: "ios", device: "iphone-17" }]);
+        });
+
+        it("still declares its screen, so a local run can check what it rendered on", function () {
+            expect(declaredScreenFor(SKIPPED, "ios", "ipad")).to.deep.equal({ width: 1180, height: 820 });
+        });
+
+        // Skipping is a claim about the runners, not about the device, so it has to
+        // come with the reason — otherwise a leg quietly stops running and the
+        // declaration still reads as though it covers the screen.
+        it("cannot be skipped without saying why", function () {
+            const devices = readDevices();
+            const unexplained = Object.keys(devices).flatMap((platform) =>
+                devices[platform]
+                    .filter((d) => "ciSkip" in d && typeof d.ciSkip !== "string")
+                    .map((d) => `${platform}/${d.label}`));
+
+            expect(unexplained, `devices skipped with no reason: ${unexplained.join(", ")}`)
+                .to.deep.equal([]);
+        });
+    });
+
     // A size band with no device in the matrix is a set of TSS rules nothing ever
     // renders and no baseline ever covers — dead code a reader still has to work
     // out when it applies to. Three screens were fixed one at a time for

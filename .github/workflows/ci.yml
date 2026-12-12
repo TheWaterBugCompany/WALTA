@@ -606,10 +606,15 @@ jobs:
       android: ${{ steps.read.outputs.android }}
     steps:
       - uses: actions/checkout@v6
+      # A device carrying `ciSkip` says why these runners cannot capture on it.
+      # It stays declared so it can still be run locally, but no leg is spent on
+      # it here — mirrors capturedInCi() in build-utils/visual/devices.js.
       - id: read
         run: |
-          echo "ios=$(jq -c '.ios' visual/devices.json)" >> "$GITHUB_OUTPUT"
-          echo "android=$(jq -c '.android' visual/devices.json)" >> "$GITHUB_OUTPUT"
+          skipped='[.[] | select(has("ciSkip") | not)]'
+          echo "ios=$(jq -c ".ios | $skipped" visual/devices.json)" >> "$GITHUB_OUTPUT"
+          echo "android=$(jq -c ".android | $skipped" visual/devices.json)" >> "$GITHUB_OUTPUT"
+          jq -r 'to_entries[] | .key as $p | .value[] | select(has("ciSkip")) | "skipping \($p)/\(.label): \(.ciSkip)"' visual/devices.json
           jq -c '.' visual/devices.json
 
   # ── 3b. iOS visual regression (advisory) ──────────────────────────────────
