@@ -17,13 +17,38 @@ export function readDevices(file = DEVICES_FILE) {
     return JSON.parse(fs.readFileSync(file, "utf8"));
 }
 
+// A device whose `ciSkip` says why the runners cannot capture on it. It stays
+// declared — it is still a baseline set to run locally, and still the record of
+// the screen it renders at — but no CI leg is spent on it and no report column
+// waits for a run that is never coming.
+function capturedInCi(device) {
+    return !("ciSkip" in device);
+}
+
 export function expectedRuns(devices = readDevices()) {
     return Object.keys(devices).sort().flatMap((platform) =>
-        devices[platform].map((d) => ({ platform, device: d.label })));
+        devices[platform].filter(capturedInCi).map((d) => ({ platform, device: d.label })));
 }
 
 export function matrixFor(devices, platform) {
-    return devices[platform];
+    return devices[platform].filter(capturedInCi);
+}
+
+// The job-matrix lines the workflow publishes, as `<platform>=<json>` for
+// $GITHUB_OUTPUT. The workflow asks for these rather than filtering the
+// declaration itself: a second copy of the skip rule in yaml is a copy no test
+// runs, and it drifts.
+export function ciMatrixOutputs(devices = readDevices()) {
+    return Object.keys(devices).sort()
+        .map((platform) => `${platform}=${JSON.stringify(matrixFor(devices, platform))}`);
+}
+
+// What CI is not capturing, and the reason the declaration gives, so a run says
+// out loud which screens it did not cover.
+export function ciSkipReasons(devices = readDevices()) {
+    return Object.keys(devices).sort().flatMap((platform) =>
+        devices[platform].filter((d) => !capturedInCi(d))
+            .map((d) => `skipping ${platform}/${d.label}: ${d.ciSkip}`));
 }
 
 // Which declared legs render each size band, keyed by band name. A band with an
