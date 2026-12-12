@@ -33,8 +33,13 @@ class SampleScreen extends BaseScreen {
     // Training: a cell still waiting to be identified is labelled by its number;
     // tapping it opens the method chooser for that position. Training has no
     // add-to-sample plus — the number is how a taxon gets added.
+    //
+    // The tray scrolls itself after layout — a measured width it hasn't seen
+    // before reveals the right edge — so a cell located the moment it is
+    // displayed can have moved by the time the tap is delivered, and the tap
+    // lands on tray between the cells. Tap it once it is stationary.
     async selectCell( number ) {
-        await this.click(`Cell ${number}`);
+        await this.clickWhenStable( this.selector(`Cell ${number}`) );
         await this.world.methodSelect.waitFor();
     }
     // SampleTaxaIcon's accessibilityLabel is
