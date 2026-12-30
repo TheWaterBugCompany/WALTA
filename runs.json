@@ -1,0 +1,62 @@
+[
+  {
+    "id": "52778158703",
+    "branch": "dependabot/npm_and_yarn/tar-8.2.2",
+    "sha": "d64192a03e87a2af76b31fa5b95fa56687a50df2",
+    "capturedAt": "2026-12-30T15:29:23Z"
+  },
+  {
+    "id": "52294264204",
+    "branch": "dependabot/npm_and_yarn/dev-dependencies-497bc43726",
+    "sha": "6a165ea7756efdc14ec7f0572944132d153c818b",
+    "capturedAt": "2026-12-28T12:39:43Z"
+  },
+  {
+    "id": "51544350126",
+    "branch": "dependabot/npm_and_yarn/multi-2ef76e32d6",
+    "sha": "9497e7a9c4d4b450815063a596f5b6a2a033f10f",
+    "capturedAt": "2026-12-24T08:40:14Z"
+  },
+  {
+    "id": "49285228153",
+    "branch": "dependabot/npm_and_yarn/dev-dependencies-ee1ad907b0",
+    "sha": "063216f3b69c6a6e01f58538e8c4ddb54177d24f",
+    "capturedAt": "2026-12-14T12:25:53Z"
+  },
+  {
+    "id": "48982647346",
+    "branch": "task/wb-405-tray-cell-tap-stable",
+    "sha": "5aeceb413675aaef608cd6d713fa351ad8957841",
+    "capturedAt": "2026-12-12T14:24:16Z"
+  },
+  {
+    "id": "48978834618",
+    "branch": "task/wb-401-skip-ipad-visual-ci",
+    "sha": "4098ec40d0fe35c67cf730d5bac144858e83037d",
+    "capturedAt": "2026-12-12T13:37:20Z"
+  },
+  {
+    "id": "48964287566",
+    "branch": "task/wb-401-skip-ipad-visual-ci",
+    "sha": "450cff660b626d1944fbb257405d7019560010de",
+    "capturedAt": "2026-12-12T11:03:03Z"
+  },
+  {
+    "id": "48007442052",
+    "branch": "dependabot/npm_and_yarn/terser-5.51.4",
+    "sha": "f2011c46dbbbe509f6d480a060e991b35c68962e",
+    "capturedAt": "2026-12-08T07:30:02Z"
+  },
+  {
+    "id": "47819581851",
+    "branch": "dependabot/npm_and_yarn/dev-dependencies-d6df0dc2c3",
+    "sha": "8cac99f0618994ff1d87b1cf93cad227acb3441f",
+    "capturedAt": "2026-12-07T12:25:44Z"
+  },
+  {
+    "id": "47540622859",
+    "branch": "dependabot/npm_and_yarn/cross-spawn-7.1.2",
+    "sha": "fca206046c1d5d0e3db815458ba8e08f9b6d03d7",
+    "capturedAt": "2026-12-05T16:34:41Z"
+  }
+]
